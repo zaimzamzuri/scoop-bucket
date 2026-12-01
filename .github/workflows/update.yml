@@ -24,7 +24,7 @@ jobs:
           if [ "$v" = "$cur" ]; then echo "already $v"; exit 0; fi
           zip="OWN-DevKit-$v-windows-x64.zip"
           base="https://github.com/zaimzamzuri/own-devkit/releases/download/$tag"
-          hash=$(curl -fsSL "$base/SHA256SUMS" | tr -d '' | awk -v f="$zip" '$2 == f {print $1}')
+          hash=$(curl -fsSL "$base/SHA256SUMS" | tr -d '\r' | awk -v f="$zip" '$2 == f {print $1}')
           if [ ${#hash} -ne 64 ]; then echo "no SHA-256 for $zip in $tag's SHA256SUMS"; exit 1; fi
           jq --indent 4 --arg v "$v" --arg u "$base/$zip" --arg h "$hash" \
             '.version = $v | .architecture["64bit"].url = $u | .architecture["64bit"].hash = $h' \
