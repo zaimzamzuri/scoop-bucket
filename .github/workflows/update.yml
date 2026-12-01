@@ -1,0 +1,37 @@
+name: Update
+# Keeps bucket/own-devkit.json on OWN DevKit's newest release: its version,
+# its download, and that download's SHA-256 from the release's SHA256SUMS.
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  own-devkit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: OWN DevKit's newest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(gh api repos/zaimzamzuri/own-devkit/releases/latest --jq .tag_name)
+          case "$tag" in v[0-9]*) ;; *) echo "the latest release is $tag, not a version: leaving the bucket as it is"; exit 0 ;; esac
+          v=${tag#v}
+          cur=$(jq -r .version bucket/own-devkit.json)
+          if [ "$v" = "$cur" ]; then echo "already $v"; exit 0; fi
+          zip="OWN-DevKit-$v-windows-x64.zip"
+          base="https://github.com/zaimzamzuri/own-devkit/releases/download/$tag"
+          hash=$(curl -fsSL "$base/SHA256SUMS" | awk -v f="$zip" '$2 == f {print $1}')
+          if [ ${#hash} -ne 64 ]; then echo "no SHA-256 for $zip in $tag's SHA256SUMS"; exit 1; fi
+          jq --indent 4 --arg v "$v" --arg u "$base/$zip" --arg h "$hash" \
+            '.version = $v | .architecture["64bit"].url = $u | .architecture["64bit"].hash = $h' \
+            bucket/own-devkit.json > bucket/own-devkit.json.new
+          mv bucket/own-devkit.json.new bucket/own-devkit.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qam "own-devkit: $v"
+          git push
+          echo "updated to $v"
