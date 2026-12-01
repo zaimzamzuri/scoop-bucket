@@ -1,5 +1,5 @@
 {
-    "version": "0.15.0",
+    "version": "0.16.0",
     "description": "A free, portable local web development environment for Windows: the PHP, Node.js, Python, Ruby, Go, Java and database versions you want, side by side, from their makers' official builds.",
     "homepage": "https://zaimzamzuri.github.io/own-devkit/",
     "license": "AGPL-3.0-only",
@@ -9,8 +9,8 @@
     ],
     "architecture": {
         "64bit": {
-            "url": "https://github.com/zaimzamzuri/own-devkit/releases/download/v0.15.0/OWN-DevKit-0.15.0-windows-x64.zip",
-            "hash": "b3475527cb300b5be6b0a04176f18092d36de0e27577e46e935cfadcfe60443e"
+            "url": "https://github.com/zaimzamzuri/own-devkit/releases/download/v0.16.0/OWN-DevKit-0.16.0-windows-x64.zip",
+            "hash": "3dbd69aea3824fd295d5a7d3a744c1c35149f4cab41edc2cf8f92674c57c28d0"
         }
     },
     "bin": "own.exe",
